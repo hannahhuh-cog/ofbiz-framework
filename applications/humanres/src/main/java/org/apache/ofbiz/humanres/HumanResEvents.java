@@ -28,6 +28,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.UtilGenerics;
+import org.apache.ofbiz.base.util.UtilMisc;
 import org.apache.ofbiz.base.util.UtilValidate;
 import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.GenericEntityException;
@@ -35,7 +36,9 @@ import org.apache.ofbiz.entity.GenericValue;
 import org.apache.ofbiz.entity.condition.EntityCondition;
 import org.apache.ofbiz.entity.condition.EntityOperator;
 import org.apache.ofbiz.entity.util.EntityQuery;
-import org.apache.ofbiz.party.party.PartyHelper;
+import org.apache.ofbiz.service.GenericServiceException;
+import org.apache.ofbiz.service.LocalDispatcher;
+import org.apache.ofbiz.service.ServiceUtil;
 
 public class HumanResEvents {
     private static final String MODULE = HumanResEvents.class.getName();
@@ -57,6 +60,10 @@ public class HumanResEvents {
         paramMap.put("additionParam", additionParam);
         paramMap.put("hrefString", hrefString);
         paramMap.put("hrefString2", hrefString2);
+        LocalDispatcher dispatcher = (LocalDispatcher) request.getAttribute("dispatcher");
+        paramMap.put("dispatcher", dispatcher);
+        GenericValue userLogin = (GenericValue) request.getSession().getAttribute("userLogin");
+        paramMap.put("userLogin", userLogin);
 
         //check employee position
         try {
@@ -104,7 +111,7 @@ public class HumanResEvents {
                 if (UtilValidate.isNotEmpty(emlpfillCtxs)) {
                     for (GenericValue emlpfillCtx : emlpfillCtxs) {
                         String memberId = emlpfillCtx.getString("partyId");
-                        title = PartyHelper.getPartyName(delegator, memberId, false);
+                        title = getPartyNameViaService(params, memberId);
                         Map<String, Object> josonMap = new HashMap<>();
                         Map<String, Object> dataMap = new HashMap<>();
                         Map<String, Object> dataAttrMap = new HashMap<>();
@@ -157,7 +164,7 @@ public class HumanResEvents {
                     Map<String, Object> dataAttrMap = new HashMap<>();
                     Map<String, Object> attrMap = new HashMap<>();
                     catId = childOfCom.getString("partyIdTo");
-                    title = PartyHelper.getPartyName(delegator, catId, false);
+                    title = getPartyNameViaService(params, catId);
                     josonMap.put("title", title);
                     //Check child existing
                     List<GenericValue> childOfSubComs = EntityQuery.use(delegator).from("PartyRelationship")
@@ -241,5 +248,23 @@ public class HumanResEvents {
             throw new GenericEntityException(e);
         }
         return resultList;
+    }
+
+    private static String getPartyNameViaService(Map<String, Object> params, String partyId) {
+        LocalDispatcher dispatcher = (LocalDispatcher) params.get("dispatcher");
+        GenericValue userLogin = (GenericValue) params.get("userLogin");
+        try {
+            Map<String, Object> serviceCtx = UtilMisc.toMap("partyId", partyId, "lastNameFirst", "N");
+            if (userLogin != null) {
+                serviceCtx.put("userLogin", userLogin);
+            }
+            Map<String, Object> result = dispatcher.runSync("getPartyNameForDate", serviceCtx);
+            if (ServiceUtil.isSuccess(result) && result.get("fullName") != null) {
+                return (String) result.get("fullName");
+            }
+        } catch (GenericServiceException e) {
+            Debug.logWarning(e, "Could not get party name for partyId: " + partyId, MODULE);
+        }
+        return partyId;
     }
 }

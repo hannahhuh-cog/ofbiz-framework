@@ -45,8 +45,6 @@ import org.apache.ofbiz.entity.condition.EntityCondition;
 import org.apache.ofbiz.entity.condition.EntityOperator;
 import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.entity.util.EntityUtilProperties;
-import org.apache.ofbiz.party.party.PartyHelper;
-import org.apache.ofbiz.party.party.PartyWorker;
 import org.apache.ofbiz.service.DispatchContext;
 import org.apache.ofbiz.service.GenericServiceException;
 import org.apache.ofbiz.service.LocalDispatcher;
@@ -252,10 +250,25 @@ public class VCard {
                 }
                 vcard.setStructuredName(structuredName);
             }
-            String fullName = PartyHelper.getPartyName(delegator, partyId, false);
+            String fullName = partyId;
+            try {
+                Map<String, Object> partyNameResult = dctx.getDispatcher().runSync("getPartyNameForDate",
+                        UtilMisc.toMap("partyId", partyId, "lastNameFirst", "N", "userLogin", context.get("userLogin")));
+                if (ServiceUtil.isSuccess(partyNameResult) && partyNameResult.get("fullName") != null) {
+                    fullName = (String) partyNameResult.get("fullName");
+                }
+            } catch (GenericServiceException e) {
+                Debug.logWarning(e, "Could not get party name for partyId: " + partyId, MODULE);
+            }
             vcard.setFormattedName(fullName);
 
-            GenericValue postalAddress = PartyWorker.findPartyLatestPostalAddress(partyId, delegator);
+            GenericValue postalAddress = null;
+            GenericValue postalContactMech = EntityQuery.use(delegator).from("PartyAndContactMech")
+                    .where("partyId", partyId, "contactMechTypeId", "POSTAL_ADDRESS")
+                    .orderBy("-fromDate").filterByDate().queryFirst();
+            if (postalContactMech != null) {
+                postalAddress = postalContactMech.getRelatedOne("PostalAddress", false);
+            }
             if (postalAddress != null) {
                 Address address = new Address();
                 address.setStreetAddress(postalAddress.getString("address1"));
@@ -275,7 +288,13 @@ public class VCard {
                 vcard.addAddress(address);
             }
 
-            GenericValue telecomNumber = PartyWorker.findPartyLatestTelecomNumber(partyId, delegator);
+            GenericValue telecomNumber = null;
+            GenericValue telecomContactMech = EntityQuery.use(delegator).from("PartyAndContactMech")
+                    .where("partyId", partyId, "contactMechTypeId", "TELECOM_NUMBER")
+                    .orderBy("-fromDate").filterByDate().queryFirst();
+            if (telecomContactMech != null) {
+                telecomNumber = telecomContactMech.getRelatedOne("TelecomNumber", false);
+            }
             if (telecomNumber != null) {
                 Telephone tel = new Telephone(telecomNumber.getString("areaCode") + telecomNumber.getString("contactNumber"));
                 tel.getTypes().add(TelephoneType.WORK);
@@ -283,7 +302,9 @@ public class VCard {
                 //TODO : this can be better set by checking contactMechPurposeTypeId
             }
 
-            GenericValue emailAddress = PartyWorker.findPartyLatestContactMech(partyId, "EMAIL_ADDRESS", delegator);
+            GenericValue emailAddress = EntityQuery.use(delegator).from("PartyAndContactMech")
+                    .where("partyId", partyId, "contactMechTypeId", "EMAIL_ADDRESS")
+                    .orderBy("-fromDate").filterByDate().queryFirst();
             if (emailAddress != null && UtilValidate.isNotEmpty(emailAddress.getString("infoString"))) {
                 vcard.addEmail(new Email(emailAddress.getString("infoString")));
             }
