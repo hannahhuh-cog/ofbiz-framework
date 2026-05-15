@@ -54,6 +54,7 @@ rootProject.name = 'ofbiz'
 def fileSep = System.getProperty('file.separator')
 def isWindows = System.getProperty('os.name').toLowerCase().contains('windows')
 
+// Include active components (framework individual components, applications, themes, plugins)
 activeComponents().each { File component ->
     def subProject = (component.toString() - rootDir)
     if (isWindows) 
@@ -61,4 +62,13 @@ activeComponents().each { File component ->
     else 
         include subProject.replaceAll(fileSep, ':')
     
+}
+
+// Include framework as a unified subproject (compiles all framework component sources)
+include 'framework'
+
+// Include -api module subprojects for domain decoupling
+['party', 'content', 'workeffort', 'product', 'accounting',
+ 'order', 'manufacturing', 'humanres', 'marketing'].each { module ->
+    include "applications:${module}-api"
 }
