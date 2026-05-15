@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Licensed to the Apache Software Foundation (ASF) under one
+or more contributor license agreements.  See the NOTICE file
+distributed with this work for additional information
+regarding copyright ownership.  The ASF licenses this file
+to you under the Apache License, Version 2.0 (the
+"License"); you may not use this file except in compliance
+with the License.  You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied.  See the License for the
+specific language governing permissions and limitations
+under the License.
+-->
+
+<!--
+    Module Ownership Registry for OFBiz Decoupling
+
+    This file documents which module owns which entity models and
+    is used to enforce entity access boundaries during the decoupling
+    process. Modules should only directly access entities they own.
+    Cross-module entity access must go through the owning module's
+    API interfaces.
+
+    Entity model source files are centralized in applications/datamodel/entitydef/.
+    Each <module> element maps to one entity model file plus optional view
+    entity files in the module's own entitydef/ directory.
+
+    Rules:
+    1. Only the owning module may write to its entities via Delegator.
+    2. Other modules must use the owning module's service API to read/write.
+    3. View entities that join across modules should be documented in
+       the <cross-module-views> section and eventually refactored into
+       API-based joins.
+-->
+<module-ownership xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+    <module name="party"
+            entity-model="datamodel/entitydef/party-entitymodel.xml"
+            api-module="party-api"
+            description="Parties, persons, party groups, roles, relationships, contact mechanisms">
+        <entity-prefix>Party</entity-prefix>
+        <entity-prefix>Person</entity-prefix>
+        <entity-prefix>PartyGroup</entity-prefix>
+        <entity-prefix>PartyRole</entity-prefix>
+        <entity-prefix>PartyRelationship</entity-prefix>
+        <entity-prefix>ContactMech</entity-prefix>
+        <entity-prefix>PartyContactMech</entity-prefix>
+        <entity-prefix>PostalAddress</entity-prefix>
+        <entity-prefix>TelecomNumber</entity-prefix>
+        <entity-prefix>PartyClassification</entity-prefix>
+        <entity-prefix>PartyContent</entity-prefix>
+        <entity-prefix>PartyIdentification</entity-prefix>
+        <entity-prefix>PartyNote</entity-prefix>
+        <entity-prefix>PartyStatus</entity-prefix>
+        <entity-prefix>PartyType</entity-prefix>
+        <entity-prefix>RoleType</entity-prefix>
+        <entity-prefix>Agreement</entity-prefix>
+        <entity-prefix>Communication</entity-prefix>
+    </module>
+
+    <module name="content"
+            entity-model="datamodel/entitydef/content-entitymodel.xml"
+            api-module="content-api"
+            description="Content, data resources, surveys, electronic text">
+        <entity-prefix>Content</entity-prefix>
+        <entity-prefix>DataResource</entity-prefix>
+        <entity-prefix>ElectronicText</entity-prefix>
+        <entity-prefix>Survey</entity-prefix>
+        <entity-prefix>WebSite</entity-prefix>
+        <entity-prefix>CharacterSet</entity-prefix>
+        <entity-prefix>MimeType</entity-prefix>
+        <entity-prefix>ContentType</entity-prefix>
+        <entity-prefix>ContentAssoc</entity-prefix>
+        <entity-prefix>ContentRole</entity-prefix>
+        <entity-prefix>ContentPurpose</entity-prefix>
+    </module>
+
+    <module name="workeffort"
+            entity-model="datamodel/entitydef/workeffort-entitymodel.xml"
+            api-module="workeffort-api"
+            description="Work efforts, project management, time entries, iCalendar">
+        <entity-prefix>WorkEffort</entity-prefix>
+        <entity-prefix>TimeEntry</entity-prefix>
+        <entity-prefix>Timesheet</entity-prefix>
+        <entity-prefix>Deliverable</entity-prefix>
+        <entity-prefix>WorkEffortAssoc</entity-prefix>
+        <entity-prefix>WorkEffortPartyAssignment</entity-prefix>
+    </module>
+
+    <module name="product"
+            entity-model="datamodel/entitydef/product-entitymodel.xml"
+            api-module="product-api"
+            description="Products, categories, catalogs, pricing, inventory, facilities, subscriptions">
+        <entity-prefix>Product</entity-prefix>
+        <entity-prefix>ProductCategory</entity-prefix>
+        <entity-prefix>ProdCatalog</entity-prefix>
+        <entity-prefix>ProductStore</entity-prefix>
+        <entity-prefix>ProductPrice</entity-prefix>
+        <entity-prefix>InventoryItem</entity-prefix>
+        <entity-prefix>Facility</entity-prefix>
+        <entity-prefix>ProductFeature</entity-prefix>
+        <entity-prefix>ProductPromo</entity-prefix>
+        <entity-prefix>Subscription</entity-prefix>
+        <entity-prefix>CostComponent</entity-prefix>
+        <entity-prefix>GoodIdentification</entity-prefix>
+    </module>
+
+    <module name="shipment"
+            entity-model="datamodel/entitydef/shipment-entitymodel.xml"
+            api-module="shipment-api"
+            description="Shipments, shipping, picklists, item issuance (sub-domain of product)">
+        <entity-prefix>Shipment</entity-prefix>
+        <entity-prefix>ShipmentItem</entity-prefix>
+        <entity-prefix>ShipmentPackage</entity-prefix>
+        <entity-prefix>ShipmentRoute</entity-prefix>
+        <entity-prefix>ItemIssuance</entity-prefix>
+        <entity-prefix>Picklist</entity-prefix>
+        <entity-prefix>CarrierShipmentMethod</entity-prefix>
+        <entity-prefix>ShipmentGatewayConfig</entity-prefix>
+    </module>
+
+    <module name="manufacturing"
+            entity-model="datamodel/entitydef/manufacturing-entitymodel.xml"
+            api-module="manufacturing-api"
+            description="Production runs, MRP, BOM, routing, tech data">
+        <entity-prefix>ProductionRun</entity-prefix>
+        <entity-prefix>TechData</entity-prefix>
+    </module>
+
+    <module name="accounting"
+            entity-model="datamodel/entitydef/accounting-entitymodel.xml"
+            api-module="accounting-api"
+            description="GL, invoices, payments, billing, fixed assets, budgets, tax">
+        <entity-prefix>AcctgTrans</entity-prefix>
+        <entity-prefix>Invoice</entity-prefix>
+        <entity-prefix>Payment</entity-prefix>
+        <entity-prefix>BillingAccount</entity-prefix>
+        <entity-prefix>FinAccount</entity-prefix>
+        <entity-prefix>FixedAsset</entity-prefix>
+        <entity-prefix>Budget</entity-prefix>
+        <entity-prefix>GlAccount</entity-prefix>
+        <entity-prefix>PaymentMethod</entity-prefix>
+        <entity-prefix>PaymentGateway</entity-prefix>
+        <entity-prefix>TaxAuthority</entity-prefix>
+    </module>
+
+    <module name="humanres"
+            entity-model="datamodel/entitydef/humanres-entitymodel.xml"
+            api-module="humanres-api"
+            description="Employment, positions, benefits, payroll, performance, recruitment, training">
+        <entity-prefix>Employment</entity-prefix>
+        <entity-prefix>EmplPosition</entity-prefix>
+        <entity-prefix>PerfReview</entity-prefix>
+        <entity-prefix>PayGrade</entity-prefix>
+        <entity-prefix>PayHistory</entity-prefix>
+        <entity-prefix>BenefitType</entity-prefix>
+        <entity-prefix>TrainingClass</entity-prefix>
+    </module>
+
+    <module name="order"
+            entity-model="datamodel/entitydef/order-entitymodel.xml"
+            api-module="order-api"
+            description="Orders, shopping carts, quotes, requirements, returns, customer requests">
+        <entity-prefix>OrderHeader</entity-prefix>
+        <entity-prefix>OrderItem</entity-prefix>
+        <entity-prefix>OrderAdjustment</entity-prefix>
+        <entity-prefix>OrderRole</entity-prefix>
+        <entity-prefix>OrderStatus</entity-prefix>
+        <entity-prefix>ShoppingList</entity-prefix>
+        <entity-prefix>Quote</entity-prefix>
+        <entity-prefix>Requirement</entity-prefix>
+        <entity-prefix>ReturnHeader</entity-prefix>
+        <entity-prefix>ReturnItem</entity-prefix>
+        <entity-prefix>CustRequest</entity-prefix>
+        <entity-prefix>OrderPaymentPreference</entity-prefix>
+        <entity-prefix>OrderItemShipGroup</entity-prefix>
+    </module>
+
+    <module name="marketing"
+            entity-model="datamodel/entitydef/marketing-entitymodel.xml"
+            api-module="marketing-api"
+            description="Marketing campaigns, tracking codes, contact lists, segments">
+        <entity-prefix>MarketingCampaign</entity-prefix>
+        <entity-prefix>TrackingCode</entity-prefix>
+        <entity-prefix>ContactList</entity-prefix>
+        <entity-prefix>SegmentGroup</entity-prefix>
+    </module>
+
+    <!--
+        Cross-module view entities that need refactoring.
+        These join entities from different modules and should eventually
+        be replaced with API-based data retrieval patterns.
+    -->
+    <cross-module-views>
+        <!-- workeffort views joining with party -->
+        <view name="WorkEffortPartyAssignment" modules="workeffort,party"
+              location="applications/workeffort/entitydef/entitymodel_view.xml"/>
+        <!-- order views joining with product and party -->
+        <view name="OrderHeaderAndItems" modules="order,product"
+              location="applications/order/entitydef/entitymodel_view.xml"/>
+        <!-- accounting views joining with party -->
+        <view name="InvoiceAndType" modules="accounting,party"
+              location="applications/accounting/entitydef/entitymodel_reports.xml"/>
+    </cross-module-views>
+
+</module-ownership>
