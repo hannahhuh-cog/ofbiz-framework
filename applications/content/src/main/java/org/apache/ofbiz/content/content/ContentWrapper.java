@@ -22,6 +22,7 @@ import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.StringUtil;
 import org.apache.ofbiz.base.util.UtilCodec;
 import org.apache.ofbiz.base.util.UtilValidate;
+import org.apache.ofbiz.content.api.ContentWrapperInterface;
 import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.GenericEntityException;
 import org.apache.ofbiz.entity.GenericValue;
@@ -35,7 +36,7 @@ import org.apache.ofbiz.entity.util.EntityUtilProperties;
  * ContentWrapper Interface
  */
 
-public interface ContentWrapper {
+public interface ContentWrapper extends ContentWrapperInterface {
 
     String MODULE = ContentWrapper.class.getName();
     String CACHE_KEY_SEPARATOR = "::";
