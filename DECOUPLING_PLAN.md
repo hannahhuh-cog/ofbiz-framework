@@ -61,7 +61,7 @@ This is the governance file that enforces entity access boundaries:
 
 | Phase | Module | Status | PR |
 |-------|--------|--------|----|
-| 0 | Infrastructure Setup | In Progress | — |
+| 0 | Infrastructure Setup | Complete | #2 |
 | 1 | Party API | Not Started | — |
 | 2 | Content API | Not Started | — |
 | 3 | WorkEffort API | Not Started | — |

@@ -36,7 +36,7 @@
  * API modules must NOT contain:
  *   - Implementation classes
  *   - Direct database access (no Delegator/GenericValue usage)
- *   - References to other module's internal packages
+ *   - References to other modules' internal packages
  */
 
 plugins {
