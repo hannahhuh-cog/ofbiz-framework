@@ -19,28 +19,30 @@
 package org.apache.ofbiz.content.api;
 
 /**
- * Data Resource Service API Interface.
- * Defines the service contract for data resource operations.
+ * Data Resource Service API constants.
+ * Defines the service names for data resource operations.
  * Other modules should use the service dispatcher to invoke these operations
  * rather than depending on the content implementation module directly.
  */
-public interface DataResourceServiceInterface {
+public final class DataResourceServiceInterface {
 
     /** Service name for retrieving content and its associated data resource. */
-    String GET_CONTENT_AND_DATA_RESOURCE = "getContentAndDataResource";
+    public static final String GET_CONTENT_AND_DATA_RESOURCE = "getContentAndDataResource";
 
     /** Service name for retrieving a data resource. */
-    String GET_DATA_RESOURCE = "getDataResource";
+    public static final String GET_DATA_RESOURCE = "getDataResource";
 
     /** Service name for creating a data resource. */
-    String CREATE_DATA_RESOURCE = "createDataResource";
+    public static final String CREATE_DATA_RESOURCE = "createDataResource";
 
     /** Service name for updating a data resource. */
-    String UPDATE_DATA_RESOURCE = "updateDataResource";
+    public static final String UPDATE_DATA_RESOURCE = "updateDataResource";
 
     /** Service name for creating content. */
-    String CREATE_CONTENT = "createContent";
+    public static final String CREATE_CONTENT = "createContent";
 
     /** Service name for updating content. */
-    String UPDATE_CONTENT = "updateContent";
+    public static final String UPDATE_CONTENT = "updateContent";
+
+    private DataResourceServiceInterface() { }
 }
