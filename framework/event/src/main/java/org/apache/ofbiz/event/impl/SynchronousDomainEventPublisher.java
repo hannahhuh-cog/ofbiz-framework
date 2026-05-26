@@ -53,6 +53,8 @@ public class SynchronousDomainEventPublisher implements DomainEventPublisher {
             CopyOnWriteArrayList<DomainEventSubscriber<? extends DomainEvent>>> subscribers =
             new ConcurrentHashMap<>();
 
+    private SynchronousDomainEventPublisher() { }
+
     public static SynchronousDomainEventPublisher getInstance() {
         return INSTANCE;
     }
