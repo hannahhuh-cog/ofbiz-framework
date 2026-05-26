@@ -248,11 +248,21 @@ configurations.all {
 }
 
 dependencies {
-    // Dependencies defined by the plugins
+    // Dependencies defined by the plugins (legacy OFBiz components)
     subprojects.each { subProject ->
+        if (isApiSubproject(subProject)) {
+            return
+        }
         implementation project(path: subProject.path, configuration: 'pluginLibsCompile')
         runtimeOnly project(path: subProject.path, configuration: 'pluginLibsRuntime')
         compileOnly project(path: subProject.path, configuration: 'pluginLibsCompileOnly')
+    }
+
+    // API subprojects and event infrastructure (decoupled modules)
+    subprojects.each { subProject ->
+        if (isApiSubproject(subProject)) {
+            implementation project(subProject.path)
+        }
     }
 
     junitReport 'junit:junit:4.13.2'
@@ -1073,6 +1083,12 @@ def spawnProcess(command) {
     pb.redirectErrorStream(true)
     pb.redirectOutput(ProcessBuilder.Redirect.appendTo(consoleLog))
     pb.start()
+}
+
+def isApiSubproject(subProject) {
+    return subProject.name.endsWith('-api') ||
+           subProject.path == ':framework:event' ||
+           subProject.name == 'api-template'
 }
 
 def getDirectoryInActiveComponentsIfExists(String dirName) {

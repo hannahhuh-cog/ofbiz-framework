@@ -62,3 +62,21 @@ activeComponents().each { File component ->
         include subProject.replaceAll(fileSep, ':')
     
 }
+
+// Include the domain event infrastructure module
+if (file("${rootDir}/framework/event/build.gradle").exists()) {
+    include ':framework:event'
+}
+
+// Auto-discover API subprojects under applications/
+// These are standalone Gradle subprojects (not OFBiz components) that
+// define module service contracts, DTOs, and domain events.
+file("${rootDir}/applications").eachDir { dir ->
+    if (dir.name.endsWith('-api') && file("${dir}/build.gradle").exists()) {
+        def subProject = (dir.toString() - rootDir)
+        if (isWindows)
+            include subProject.replaceAll('\\' + fileSep, ':')
+        else
+            include subProject.replaceAll(fileSep, ':')
+    }
+}
